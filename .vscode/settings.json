@@ -1,0 +1,39 @@
+{
+    "python.testing.pytestArgs": [
+        "-s"
+    ],
+    "python.languageServer": "None",
+    "ty.diagnosticMode": "workspace",
+    "ty.inlayHints.variableTypes": false,
+    "ty.inlayHints.callArgumentNames": false,
+    "files.watcherExclude": {
+        "**/.venv/**": true,
+        "**/__pycache__/**": true
+    },
+    "search.exclude": {
+        "**/.venv": true,
+        "**/__pycache__": true
+    },
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        ".import_linter_cache": true,
+        ".testmondata*": true,
+        "coverage.xml": true,
+        "skills-lock.json": true,
+        "build": true,
+        "dist": true,
+        ".hypothesis": true
+    },
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        "pyproject.toml": "uv.lock, .python-version, .jscpd.json, index-name.yml",
+        ".env": ".env.*",
+        ".gitignore": ".gitattributes, .gitmodules"
+    }
+}

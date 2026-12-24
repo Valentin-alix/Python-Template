@@ -1,0 +1,68 @@
+id: index-name
+language: Python
+severity: error
+message: Name this index value_by_key (for example user_by_id).
+rule:
+  all:
+    - kind: assignment
+    - has:
+        field: left
+        any:
+          - kind: identifier
+          - pattern: self.$ATTR
+        not:
+          regex: '(^|\.)_?[a-zA-Z0-9_]+_by_[a-zA-Z0-9_]+$'
+    - has:
+        field: right
+        kind: dictionary_comprehension
+        has:
+          pattern:
+            context: '{$ITEM.$KEY: $ITEM}'
+            selector: pair
+---
+id: pyright-ignore
+language: Python
+severity: error
+message: Fix the type error instead of suppressing it.
+rule:
+  kind: comment
+  regex: '^#\s*pyright\s*:\s*ignore\b'
+---
+id: short-variable
+ignores:
+  - '**/*.pyi'
+language: Python
+severity: error
+message: Use a descriptive variable or parameter name.
+rule:
+  kind: identifier
+  regex: '^\p{L}$'
+  any:
+    - inside:
+        any:
+          - kind: parameters
+          - kind: lambda_parameters
+          - kind: typed_parameter
+          - kind: list_splat_pattern
+          - kind: dictionary_splat_pattern
+          - kind: pattern_list
+          - kind: tuple_pattern
+          - kind: list_pattern
+          - kind: as_pattern_target
+    - inside:
+        field: name
+        any:
+          - kind: default_parameter
+          - kind: typed_default_parameter
+    - inside:
+        field: left
+        any:
+          - kind: assignment
+          - kind: augmented_assignment
+          - kind: for_statement
+          - kind: for_in_clause
+        not:
+          regex: '=\s*(typing\.)?(TypeVar|TypeVarTuple|ParamSpec)\('
+    - inside:
+        kind: named_expression
+        field: name
