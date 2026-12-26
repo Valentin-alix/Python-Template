@@ -1,5 +1,6 @@
 {
   "format": ["python"],
+  "threshold": 0,
   "minLines": 10,
   "minTokens": 80,
   "reporters": ["console", "json"],

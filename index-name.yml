@@ -66,3 +66,121 @@ rule:
     - inside:
         kind: named_expression
         field: name
+---
+id: repository-operation
+language: Python
+severity: error
+message: Name public repository operations get_, list_, exists_, insert_, update_, delete_ or count_ followed by their subject.
+files:
+  - "**/repository/**/*.py"
+rule:
+  kind: function_definition
+  has:
+    field: name
+    not:
+      regex: '^(_|(get|list|exists|insert|update|delete|count)_[a-z][a-z0-9_]*$)'
+---
+id: service-action
+language: Python
+severity: error
+message: Name a service action with a verb and subject (create_user).
+files: ["**/service/**/*.py"]
+rule:
+  kind: function_definition
+  has:
+    field: name
+    not:
+      regex: '^(main|__.*__|_?[a-z][a-z0-9]*_[a-z][a-z0-9_]*)$'
+---
+id: validation-operation
+language: Python
+severity: error
+message: Use validate_, parse_, iter_, is_, has_, can_ or should_ with a subject.
+files: ["**/validation/**/*.py"]
+rule:
+  kind: function_definition
+  has:
+    field: name
+    not:
+      regex: '^(__.*__|_?(validate|parse|iter|is|has|can|should)_[a-z][a-z0-9_]*)$'
+---
+id: boolean-check
+language: Python
+severity: error
+message: Use is_, has_, can_ or should_ for boolean checks.
+files: ["**/service/**/*.py", "**/validation/**/*.py"]
+rule:
+  kind: function_definition
+  all:
+    - has:
+        field: return_type
+        regex: '^bool$'
+    - has:
+        field: name
+        regex: '^_?(check|verify|validate|test)_'
+---
+id: iterator-name
+language: Python
+severity: error
+message: Prefix iterator producers with iter_.
+files: ["**/service/**/*.py", "**/validation/**/*.py"]
+rule:
+  kind: function_definition
+  all:
+    - has:
+        field: return_type
+        regex: '^(collections[.]abc[.]|typing[.])?(Async)?(Iterator|Generator)(\[|$)'
+    - has:
+        field: name
+        not:
+          regex: '^(_?iter_|__.*__$)'
+---
+id: environment-location
+files: ["**/src/**/*.py"]
+ignores: ["**/src/config.py", "**/src/config/**/*.py"]
+language: Python
+severity: error
+message: Read environment variables in config.
+rule:
+  any:
+    - pattern: os.environ
+    - pattern: os.getenv
+    - kind: import_from_statement
+      regex: '^from os import .*\b(getenv|environ)\b'
+---
+id: fixture-location
+files: ["**/tests/**/*.py"]
+ignores: ["**/tests/fixtures/**/*.py", "**/conftest.py"]
+language: Python
+severity: error
+message: Define fixtures in tests/fixtures/ or conftest.py.
+rule:
+  kind: decorator
+  regex: '^@(pytest\.)?(yield_)?fixture\b'
+---
+id: no-test-sleep
+files: ["**/tests/**/*.py"]
+language: Python
+severity: error
+message: Synchronize tests explicitly instead of sleeping.
+rule:
+  any:
+    - pattern: time.sleep($$$ARGS)
+    - kind: import_from_statement
+      regex: '^from time import .*\bsleep\b'
+---
+id: independent-tests
+files: ["**/tests/**/*.py"]
+language: Python
+severity: error
+message: Share helpers in tests/fixtures/ instead of calling or importing tests.
+rule:
+  any:
+    - kind: call
+      has:
+        field: function
+        regex: '(^|\.)test_\w+$'
+    - kind: import_from_statement
+      regex: '^from [.\w]*\btest_\w+ import '
+    - kind: import_statement
+      regex: '^import [.\w]*\btest_\w+'

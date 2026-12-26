@@ -8,7 +8,7 @@ Run commands from the repository root:
 
 - `uv run poe verify` applies Ruff fixes and formatting, checks naming, complexity, imports and types, then runs affected tests with pytest-testmon.
 - `uv run poe check_naming` uses ast-grep to flag single-letter bindings, Pyright suppressions and incorrectly named direct indexes such as `{user.id: user for user in users}` assigned to variables or `self` attributes.
-- `uv run poe verify_full` runs all checks and the full test suite on four pytest workers. CI runs it on Windows and Linux.
+- `uv run poe verify_full` runs all checks and the full test suite on four pytest workers. It includes Vulture and jscpd (Node.js required). Run it after changing index-name.yml because testmon tracks Python dependencies. CI runs it on Windows and Linux.
 - `uv run poe coverage` measures line and branch coverage on demand.
 - Ruff enforces a maximum cyclomatic complexity of 15, 15 branches and 60 statements per function.
 
@@ -21,6 +21,7 @@ Run commands from the repository root:
 
 ## Architecture
 
+- Use absolute imports. Read application environment variables in src/config.py or src/config/. End exception names with Error.
 - Keep application modules independent of scripts and tests. Avoid cycles between sibling modules.
 - Separate calculations from presentation and I/O.
 - Maintain import contracts in `pyproject.toml`. Check new packages have an `__init__.py` so Grimp discovers them. Run the Poe task from the repository root with `uv run poe check_imports`.
@@ -30,6 +31,8 @@ Run commands from the repository root:
 
 ## Naming and typing
 
+- In service/, name actions with a verb and subject. In validation/, use validate_ for payload checks and parse_ for decoding. Prefix iterator producers with iter_ and boolean checks with is_, has_, can_ or should_. Actions returning a success flag keep their business verb.
+- In repository/, name public operations get_, list_, exists_, count_, insert_, update_ or delete_ followed by their subject.
 - Name lookup dictionaries `value_by_key`, e.g. `user_by_account_id` or `users_by_server_id` for groups. Use `price_by_server_id_and_item_id` for tuple keys and `price_by_item_id_by_server_id[server_id][item_id]` for nested indexes. Name records, payloads, headers, metadata and keyword arguments by purpose.
 - Use plural nouns for collections, including irregular plurals such as `children`.
 - Phrase boolean states as predicates such as `is_connected`, `has_items` or `can_move`. Use action names such as `skip_cache` for options.
@@ -48,6 +51,8 @@ Run commands from the repository root:
 
 ## Tests
 
+- Keep offline unit tests in tests/unit/, external services and database tests in tests/integration/ and tooling checks in tests/checks/. Unit tests block network sockets.
+- Keep suites independent. Share helpers and JSON or JSONL data in tests/fixtures/. Define fixtures there or in a suite conftest.py. Avoid sleeps and calls between tests. Name modules test_*.py. Run uv run poe check_fixtures to verify placement.
 - Reproduce the issue or establish current behavior before making a change. Verify the change before adding or updating regression tests.
 - Each test must protect a distinct observable behavior or meaningful regression. Avoid tests that merely repeat schema definitions, constants, tuning values, mock returns, implementation details or existing coverage.
 - Remove redundant or obsolete tests within the scope of your changes.
