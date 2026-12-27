@@ -4,8 +4,5 @@ sandbox_mode = "danger-full-access"
 [tui]
 screen_reader_detection_done = true
 
-[projects.'c:\users\valen\documents\workspace\astrabotapi']
-trust_level = "trusted"
-
 [windows]
 sandbox = "elevated"
